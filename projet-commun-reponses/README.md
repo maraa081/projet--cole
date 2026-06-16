@@ -8,6 +8,10 @@ Projet IoT/Dev — Capteur de gaz SGP30 + interface web moderne
 
 ## 📋 Index des réponses
 
+> 📄 **Version résumée :** [RESUME.md](RESUME.md) (condensé 1 page)
+
+## 📋 Index des réponses
+
 | # | Sujet | Fichier |
 |---|-------|---------|
 | 1 | Objectifs généraux du projet | [01-objectifs-generaux.md](01-objectifs-generaux.md) |
