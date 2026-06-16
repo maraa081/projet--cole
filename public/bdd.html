@@ -2,51 +2,57 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <link rel="icon" href="/ecole/assets/logo.jpg" type="image/jpeg">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/ecole/css/style.css">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%236c5ce7%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2222%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-size%3D%2216%22%20font-weight%3D%22800%22%20font-family%3D%22Inter%2Csans-serif%22%3ESV%3C%2Ftext%3E%3C%2Fsvg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/ecole/css/style.css">
+  <title>BDD — SmartVend</title>
 </head>
 <body>
-    <nav class="navbar">
-        <a href="/ecole/" class="logo" style="display:flex;align-items:center;gap:8px"><img src="/ecole/assets/logo.jpg" style="height:28px;width:28px;border-radius:6px;object-fit:cover">Smart<span>Vend</span></a>
-        <ul class="nav-links">
-            <li><a href="/ecole/">Accueil</a></li>
-            <li><a href="/ecole/distributeur">Distributeur 3D</a></li>
-            <li><a href="/ecole/capteurs">Capteurs</a></li>
-            <li><a href="/ecole/bdd" class="active">BDD</a></li>
-            <li><a href="/ecole/admin">Admin</a></li>
-        </ul>
-    </nav>
+  <nav class="navbar">
+    <a href="/ecole/" class="logo"><span class="logo-badge">SV</span>Smart<span>Vend</span></a>
+    <ul class="nav-links">
+      <li><a href="/ecole/">Accueil</a></li>
+      <li><a href="/ecole/distributeur">Distributeur 3D</a></li>
+      <li><a href="/ecole/capteurs">Capteurs</a></li>
+      <li><a href="/ecole/bdd" class="active">BDD</a></li>
+      <li><a href="/ecole/admin">Admin</a></li>
+      <li><a href="/ecole/login" class="login-link">Connexion</a></li>
+    </ul>
+  </nav>
 
-    <div class="page-header">
-        <h1>Base de donnees</h1>
-        <p>Toutes les donnees — locale SGP30 + partagee MySQL</p>
+  <div class="page-header">
+    <h1>Base de donnees</h1>
+    <p>Donnees stockees localement et sur la base partagee MySQL</p>
+  </div>
+
+  <div style="max-width:1200px;margin:0 auto;padding:2rem">
+    <!-- Selecteur source -->
+    <div class="bdd-tabs">
+      <button class="bdd-tab active" onclick="switchSource('locale')">
+        <span class="bdd-tab-icon">&#9632;</span>
+        <span class="bdd-tab-label">Locale SQLite</span>
+        <span class="bdd-tab-sub">Donnees SGP30 + Produits</span>
+      </button>
+      <button class="bdd-tab" onclick="switchSource('partagee')">
+        <span class="bdd-tab-icon" style="color:var(--accent-light)">&#9632;</span>
+        <span class="bdd-tab-label">Partagee MySQL</span>
+        <span class="bdd-tab-sub">Donnees des 6 groupes</span>
+      </button>
     </div>
 
-    <div style="max-width:1200px;margin:0 auto;padding:2rem">
-        <!-- Tabs -->
-        <div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:0.5rem">
-            <button class="btn btn-primary tab-btn active" onclick="switchTab('locale')">Locale (SGP30)</button>
-            <button class="btn btn-secondary tab-btn" onclick="switchTab('partagee')">Partagee (MySQL)</button>
-        </div>
+    <!-- Stats -->
+    <div id="bdd-stats" class="bdd-stats"></div>
 
-        <!-- Tableau locale -->
-        <div id="tab-locale">
-            <div id="locale-content"></div>
-        </div>
+    <!-- Tables -->
+    <div id="bdd-tables"></div>
+  </div>
 
-        <!-- Tableau partagee -->
-        <div id="tab-partagee" style="display:none">
-            <div id="partagee-content"></div>
-        </div>
-    </div>
-
-    <script src="/ecole/js/bdd.js"></script>
+  <script src="/ecole/js/bdd.js"></script>
 </body>
 </html>

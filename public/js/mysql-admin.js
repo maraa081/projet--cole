@@ -50,7 +50,7 @@ async function loadColumns(table) {
         cols.innerHTML = data.rows.map(r => {
             const field = Object.values(r)[0];
             const type = Object.values(r)[1];
-            const key = r.Key === 'PRI' ? '🔑' : r.Key === 'MUL' ? '🔗' : '';
+            const key = r.Key === 'PRI' ? 'PK' : r.Key === 'MUL' ? 'FK' : '';
             return `<div class="col-info">
                 <span>${field}</span>
                 <span class="type">${type}</span>

@@ -394,7 +394,28 @@ app.get('/api/stats', (req, res) => {
     });
 });
 
+// ─── API Login (simple) ────────────────────────────────────
+
+const ADMIN_CREDENTIALS = {
+    username: process.env.ADMIN_USER || 'maraa',
+    password: process.env.ADMIN_PASS || 'admin123'
+};
+
+app.post('/api/login', express.json(), (req, res) => {
+    const { username, password } = req.body;
+    if (!username || !password) {
+        return res.status(400).json({ success: false, error: 'Champs requis' });
+    }
+    if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+        return res.json({ success: true, username });
+    }
+    return res.status(401).json({ success: false, error: 'Identifiants incorrects' });
+});
+
 // ─── Pages HTML ──────────────────────────────────────────
+app.get('/login', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'login.html'));
+});
 app.get('/distributeur', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'distributeur.html'));
 });

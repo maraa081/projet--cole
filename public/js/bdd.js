@@ -1,123 +1,105 @@
-// ─── BDD Viewer — Toutes les donnees ─────────────────────
+// ─── BDD Viewer v2 — Propre et moderne ───────────────────
+
+let currentSource = 'locale';
+
+function switchSource(src) {
+  currentSource = src;
+  document.querySelectorAll('.bdd-tab').forEach(t => {
+    t.classList.toggle('active', t.textContent.toLowerCase().includes(src === 'locale' ? 'sqlite' : 'mysql'));
+  });
+  loadData();
+}
 
 function renderTable(name, rows) {
-    if (!rows || rows.length === 0) {
-        return `<div class="chart-container">
-            <h3>${escapeHtml(name)}</h3>
-            <p style="color:var(--text-secondary)">Table vide</p>
-        </div>`;
-    }
-    
-    const cols = Object.keys(rows[0]);
-    
-    const header = cols.map(c => `<th>${escapeHtml(c)}</th>`).join('');
-    const body = rows.map(row => {
-        return '<tr>' + cols.map(c => {
-            let val = row[c];
-            if (val === null || val === undefined) return '<td style="color:var(--text-secondary)">NULL</td>';
-            if (c.toLowerCase().includes('status')) {
-                const color = val === 'OK' ? 'var(--success)' : val === 'ALERTE' ? 'var(--warning)' : val === 'DANGER' ? 'var(--danger)' : 'var(--text)';
-                return `<td><span style="color:${color};font-weight:600">${escapeHtml(String(val))}</span></td>`;
-            }
-            return `<td>${escapeHtml(String(val))}</td>`;
-        }).join('') + '</tr>';
-    }).join('');
-    
-    return `<div class="chart-container">
-        <h3>${escapeHtml(name)} <span style="font-weight:400;font-size:0.85rem;color:var(--text-secondary)">(${rows.length} lignes)</span></h3>
-        <div style="overflow-x:auto;max-height:500px;overflow-y:auto">
-            <table>
-                <thead><tr>${header}</tr></thead>
-                <tbody>${body}</tbody>
-            </table>
-        </div>
+  if (!rows || rows.length === 0) {
+    return `<div class="bdd-table-wrap">
+      <div class="bdd-table-header">${escHtml(name)}</div>
+      <div class="bdd-table-empty">Table vide</div>
     </div>`;
+  }
+
+  const cols = Object.keys(rows[0]);
+  const header = cols.map(c => `<th>${escHtml(formatCol(c))}</th>`).join('');
+  const body = rows.map(row => '<tr>' + cols.map(c => {
+    let val = row[c];
+    if (val === null || val === undefined) return '<td class="bdd-null">NULL</td>';
+    let cls = '';
+    const cl = c.toLowerCase();
+    if (cl === 'status') cls = 'bdd-status-' + String(val).toLowerCase();
+    if (cl === 'type') cls = 'bdd-type';
+    if (cl === 'prix' || cl === 'total') cls = 'bdd-num';
+    if (cl === 'quantite') cls = 'bdd-num';
+    return `<td class="${cls}">${escHtml(String(val))}</td>`;
+  }).join('') + '</tr>').join('');
+
+  return `<div class="bdd-table-wrap">
+    <div class="bdd-table-header">
+      <span>${escHtml(name)}</span>
+      <span class="bdd-count">${rows.length} ligne${rows.length > 1 ? 's' : ''}</span>
+    </div>
+    <div class="bdd-table-scroll">
+      <table class="bdd-table">
+        <thead><tr>${header}</tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+  </div>`;
 }
 
-function escapeHtml(str) {
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function formatCol(name) {
+  return name
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, l => l.toUpperCase());
 }
 
-async function loadLocale() {
-    try {
-        const res = await fetch('/ecole/api/bdd/locale');
-        const data = await res.json();
-        const container = document.getElementById('locale-content');
-        
-        // Stats
-        let totalRows = 0;
-        let html = '<div class="stats-grid" style="margin-bottom:1rem">';
-        for (const [name, rows] of Object.entries(data)) {
-            if (Array.isArray(rows)) {
-                html += `<div class="stat-card"><h4>${escapeHtml(name)}</h4><div class="value accent">${rows.length}</div></div>`;
-                totalRows += rows.length;
-            }
-        }
-        html += `<div class="stat-card"><h4>Total</h4><div class="value success">${totalRows}</div></div>`;
-        html += '</div>';
-        
-        // Tables
-        for (const [name, rows] of Object.entries(data)) {
-            if (Array.isArray(rows)) {
-                html += renderTable(name, rows);
-            }
-        }
-        
-        container.innerHTML = html;
-    } catch(e) {
-        document.getElementById('locale-content').innerHTML = '<p style="color:var(--danger)">Erreur chargement</p>';
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadData() {
+  const statsEl = document.getElementById('bdd-stats');
+  const tablesEl = document.getElementById('bdd-tables');
+  statsEl.innerHTML = '<div class="bdd-loading"><div class="spinner"></div> Chargement...</div>';
+
+  try {
+    let data;
+    if (currentSource === 'locale') {
+      const res = await fetch('/ecole/api/bdd/locale');
+      data = await res.json();
+    } else {
+      const res = await fetch('/ecole/api/bdd/partagee');
+      data = await res.json();
+      if (data.error) {
+        tablesEl.innerHTML = `<div class="bdd-table-wrap"><div class="bdd-table-empty" style="color:var(--danger)">${escHtml(data.error)}</div></div>`;
+        statsEl.innerHTML = '';
+        return;
+      }
     }
-}
 
-async function loadPartagee() {
-    try {
-        const res = await fetch('/ecole/api/bdd/partagee');
-        const data = await res.json();
-        const container = document.getElementById('partagee-content');
-        
-        if (data.error) {
-            container.innerHTML = `<p style="color:var(--danger)">${data.error}</p>`;
-            return;
-        }
-        
-        let totalRows = 0;
-        let html = '<div class="stats-grid" style="margin-bottom:1rem">';
-        for (const [name, rows] of Object.entries(data)) {
-            if (Array.isArray(rows)) {
-                html += `<div class="stat-card"><h4>${escapeHtml(name)}</h4><div class="value accent2">${rows.length}</div></div>`;
-                totalRows += rows.length;
-            }
-        }
-        html += `<div class="stat-card"><h4>Total</h4><div class="value success">${totalRows}</div></div>`;
-        html += '</div>';
-        
-        for (const [name, rows] of Object.entries(data)) {
-            if (Array.isArray(rows)) {
-                html += renderTable(name, rows);
-            }
-        }
-        
-        container.innerHTML = html;
-    } catch(e) {
-        document.getElementById('partagee-content').innerHTML = '<p style="color:var(--danger)">Erreur chargement</p>';
+    // Stats
+    let totalRows = 0;
+    let statsHtml = '';
+    for (const [name, rows] of Object.entries(data)) {
+      if (Array.isArray(rows) && rows.length > 0) {
+        statsHtml += `<div class="bdd-stat"><span class="bdd-stat-label">${escHtml(name)}</span><span class="bdd-stat-value">${rows.length}</span></div>`;
+        totalRows += rows.length;
+      }
     }
-}
+    statsEl.innerHTML = statsHtml + `<div class="bdd-stat bdd-stat-total"><span class="bdd-stat-label">Total</span><span class="bdd-stat-value">${totalRows}</span></div>`;
 
-function switchTab(tab) {
-    document.querySelectorAll('.tab-btn').forEach(b => {
-        b.className = b.className.replace(' btn-primary', ' btn-secondary').replace(' active', '');
-        if (b.textContent.toLowerCase().includes(tab === 'locale' ? 'locale' : 'partagee')) {
-            b.className = 'btn btn-primary tab-btn active';
-        }
-    });
-    document.getElementById('tab-locale').style.display = tab === 'locale' ? 'block' : 'none';
-    document.getElementById('tab-partagee').style.display = tab === 'partagee' ? 'block' : 'none';
+    // Tables
+    let html = '';
+    for (const [name, rows] of Object.entries(data)) {
+      if (Array.isArray(rows)) html += renderTable(name, rows);
+    }
+    tablesEl.innerHTML = html;
+
+  } catch(e) {
+    statsEl.innerHTML = '';
+    tablesEl.innerHTML = `<div class="bdd-table-wrap"><div class="bdd-table-empty" style="color:var(--danger)">Erreur de chargement</div></div>`;
+  }
 }
 
 // Init
-loadLocale();
-loadPartagee();
-
-// Refresh toutes les 3 secondes
-setInterval(loadLocale, 3000);
-setInterval(loadPartagee, 5000);
+loadData();
+setInterval(loadData, 5000);
