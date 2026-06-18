@@ -3,21 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%236c5ce7%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2222%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-size%3D%2216%22%20font-weight%3D%22800%22%20font-family%3D%22Inter%2Csans-serif%22%3ESV%3C%2Ftext%3E%3C%2Fsvg%3E">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/ecole/css/style.css">
   <title>Connexion — SmartVend</title>
 </head>
 <body class="login-page">
+  <!-- Particles -->
+  <div class="particles">
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+  </div>
+
   <div class="login-container">
     <div class="login-card">
       <div class="login-header">
         <div class="login-logo">SV</div>
         <h1>SmartVend</h1>
-        <p>Connectez-vous pour acceder au panneau d'administration</p>
+        <p>Espace administration sécurisé</p>
       </div>
       <form id="login-form" onsubmit="handleLogin(event)">
         <div class="form-group">
@@ -32,13 +43,14 @@
         <p id="login-error" class="login-error"></p>
       </form>
       <div class="login-footer">
-        <p>Demo : maraa / admin123</p>
+        <p>🔐 Authentification JWT — Session 24h</p>
       </div>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
+  <script src="/ecole/js/auth.js"></script>
   <script src="/ecole/js/login.js"></script>
 </body>
 </html>

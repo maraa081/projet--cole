@@ -1,17 +1,48 @@
-// ─── Admin Dashboard v2 ───────────────────────────────────
+/* ─── SmartVend — Admin Dashboard ─────────────────────────── */
 
+// ─── Auth guard ────────────────────────────────────────────
+async function requireAuth() {
+  const ok = await checkAuth();
+  if (!ok) {
+    showToast('Session expirée, reconnectez-vous', 'error');
+    setTimeout(() => { window.location.href = '/ecole/login'; }, 800);
+    return false;
+  }
+  return true;
+}
+
+// ─── API helpers with auth headers ─────────────────────────
+async function apiFetch(url, options = {}) {
+  const token = getToken();
+  if (token) {
+    options.headers = {
+      ...options.headers,
+      'Authorization': `Bearer ${token}`
+    };
+  }
+  const res = await fetch(url, options);
+  if (res.status === 401) {
+    clearAuth();
+    showToast('Session expirée', 'error');
+    setTimeout(() => { window.location.href = '/ecole/login'; }, 800);
+    throw new Error('Non autorisé');
+  }
+  return res;
+}
+
+// ─── Dashboard ─────────────────────────────────────────────
 async function loadStats() {
   try {
-    const res = await fetch('/ecole/api/stats');
+    const res = await apiFetch('/ecole/api/stats');
     const s = await res.json();
     document.getElementById('stats-grid').innerHTML = `
-      <div class="stat-card"><h4>Produits</h4><div class="value accent">${s.totalProduits}</div></div>
-      <div class="stat-card"><h4>Stock total</h4><div class="value accent2">${s.totalStock}</div></div>
-      <div class="stat-card"><h4>Commandes</h4><div class="value success">${s.totalCommandes}</div></div>
-      <div class="stat-card"><h4>Stock faible</h4><div class="value ${s.produitsFaibles > 0 ? 'danger' : 'success'}">${s.produitsFaibles}</div></div>
+      <div class="stat-card"><h4>📦 Produits</h4><div class="value accent">${s.totalProduits}</div></div>
+      <div class="stat-card"><h4>📊 Stock total</h4><div class="value success">${s.totalStock}</div></div>
+      <div class="stat-card"><h4>🛒 Commandes</h4><div class="value accent">${s.totalCommandes}</div></div>
+      <div class="stat-card"><h4>⚠️ Stock faible</h4><div class="value ${s.produitsFaibles > 0 ? 'danger' : 'success'}">${s.produitsFaibles}</div></div>
     `;
   } catch(e) {
-    document.getElementById('stats-grid').innerHTML = '<div class="stat-card"><p>Erreur</p></div>';
+    document.getElementById('stats-grid').innerHTML = '<div class="stat-card"><p>Erreur de chargement</p></div>';
   }
 }
 
@@ -28,20 +59,20 @@ async function loadProduits() {
 
     document.getElementById('produits-table').innerHTML = produits.map(p => {
       let statusClass = 'admin-status-ok';
-      let statusText = 'OK';
-      if (p.quantite === 0) { statusClass = 'admin-status-empty'; statusText = 'Rupture'; }
-      else if (p.quantite < 5) { statusClass = 'admin-status-low'; statusText = 'Faible'; }
+      let statusText = '✅ OK';
+      if (p.quantite === 0) { statusClass = 'admin-status-empty'; statusText = '🚫 Rupture'; }
+      else if (p.quantite < 5) { statusClass = 'admin-status-low'; statusText = '⚠️ Faible'; }
 
       return `<tr>
         <td><span class="admin-dot" style="background:${p.couleur || '#6c5ce7'}"></span></td>
         <td class="admin-produit-name">${esc(p.nom)}</td>
         <td><span class="admin-type-badge">${esc(p.type)}</span></td>
-        <td class="admin-price">${p.prix.toFixed(2)}€</td>
+        <td class="admin-price">${Number(p.prix).toFixed(2)}€</td>
         <td class="admin-stock">${p.quantite}</td>
         <td><span class="admin-status ${statusClass}">${statusText}</span></td>
         <td>
-          <button class="admin-action admin-action-edit" onclick="editProduit(${p.id})" title="Modifier">&#9998;</button>
-          <button class="admin-action admin-action-delete" onclick="deleteProduit(${p.id})" title="Supprimer">&#128465;</button>
+          <button class="admin-action admin-action-edit" onclick="editProduit(${p.id})" title="Modifier">✏️</button>
+          <button class="admin-action admin-action-delete" onclick="deleteProduit(${p.id})" title="Supprimer">🗑️</button>
         </td>
       </tr>`;
     }).join('');
@@ -66,7 +97,7 @@ async function loadCommandes() {
         <td class="admin-date">${new Date(c.date).toLocaleString('fr-FR')}</td>
         <td>${c.produit_nom || '—'}</td>
         <td class="admin-stock">${c.quantite}</td>
-        <td class="admin-price">${c.total ? parseFloat(c.total).toFixed(2) + '€' : '—'}</td>
+        <td class="admin-price">${c.total ? Number(c.total).toFixed(2) + '€' : '—'}</td>
       </tr>
     `).join('');
   } catch(e) {
@@ -111,17 +142,17 @@ async function saveProduct(event) {
 
   try {
     const url = id ? `/ecole/api/produits/${id}` : '/ecole/api/produits';
-    const res = await fetch(url, {
+    const res = await apiFetch(url, {
       method: id ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
     const result = await res.json();
-    showToast(result.message, 'success');
+    showToast(result.message || '✅ Enregistré', 'success');
     closeModal();
     loadStats(); loadProduits(); loadCommandes();
   } catch(e) {
-    showToast('Erreur', 'error');
+    showToast('Erreur lors de l\'enregistrement', 'error');
   }
 }
 
@@ -136,24 +167,21 @@ async function editProduit(id) {
 }
 
 async function deleteProduit(id) {
-  if (!confirm('Supprimer ce produit ?')) return;
+  if (!confirm('Supprimer ce produit ? Cette action est irréversible.')) return;
   try {
-    await fetch(`/ecole/api/produits/${id}`, { method: 'DELETE' });
-    showToast('Produit supprime', 'success');
+    await apiFetch(`/ecole/api/produits/${id}`, { method: 'DELETE' });
+    showToast('🗑️ Produit supprimé', 'success');
     loadStats(); loadProduits();
   } catch(e) {
     showToast('Erreur', 'error');
   }
 }
 
-function showToast(msg, type) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg;
-  toast.className = `toast ${type} show`;
-  setTimeout(() => toast.classList.remove('show'), 3000);
-}
-
 // ─── Init ──────────────────────────────────────────────────
-loadStats();
-loadProduits();
-loadCommandes();
+(async function init() {
+  const authed = await requireAuth();
+  if (!authed) return;
+  loadStats();
+  loadProduits();
+  loadCommandes();
+})();

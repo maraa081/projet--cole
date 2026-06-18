@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%236c5ce7%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2222%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-size%3D%2216%22%20font-weight%3D%22800%22%20font-family%3D%22Inter%2Csans-serif%22%3ESV%3C%2Ftext%3E%3C%2Fsvg%3E">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -13,7 +15,7 @@
     .sql-editor {
       width: 100%;
       min-height: 120px;
-      background: #1a1a2e;
+      background: #0a0a1a;
       color: #e8e8ff;
       border: 1px solid rgba(108,92,231,0.3);
       border-radius: var(--radius-sm);
@@ -23,42 +25,26 @@
       resize: vertical;
       margin-bottom: 0.75rem;
     }
-    .sql-editor:focus { outline: none; border-color: var(--accent); }
+    .sql-editor:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 16px var(--accent-glow); }
     .sql-result { overflow-x: auto; margin-top: 1rem; }
     .sql-result table { font-size: 0.85rem; }
     .sql-result td, .sql-result th { padding: 0.5rem 0.75rem; }
-    .schema-table {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 0.75rem;
-      overflow: hidden;
-    }
-    .schema-table summary {
-      padding: 0.75rem 1rem;
-      cursor: pointer;
-      font-weight: 600;
-      background: var(--bg-alt);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .schema-table summary:hover { background: rgba(108,92,231,0.05); }
-    .schema-table .col-info {
-      padding: 0.4rem 1rem 0.4rem 2rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.85rem;
-      display: flex;
-      gap: 1rem;
-    }
-    .schema-table .col-info .type { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
-    .schema-table .col-info .key { color: var(--warning); font-size: 0.75rem; }
-    .query-time { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem; }
+    .query-time { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; }
   </style>
+  <title>MySQL Admin — SmartVend</title>
 </head>
 <body>
+  <!-- Particles -->
+  <div class="particles">
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+  </div>
+
   <nav class="navbar">
-    <a href="/ecole/" class="logo"><span class="logo-badge">SV</span>Smart<span>Vend</span></a>
+    <a href="/ecole/" class="logo"><span class="logo-badge">SV</span>Smart<span style="-webkit-text-fill-color:var(--cyan)">Vend</span></a>
     <ul class="nav-links">
       <li><a href="/ecole/">Accueil</a></li>
       <li><a href="/ecole/bdd" class="active">BDD</a></li>
@@ -66,30 +52,29 @@
   </nav>
 
   <div class="page-header">
-    <h1>Base partagee MySQL</h1>
-    <p>mysql.mrlojnat.fr:3306 — utilisateur: g3d</p>
+    <h1>Base partagée MySQL</h1>
+    <p>🔐 Accès authentifié requis — mysql.mrlojnat.fr</p>
   </div>
 
-  <div style="max-width:1200px;margin:0 auto;padding:2rem">
-    <!-- Schema + donnees -->
+  <div style="max-width:1200px;margin:0 auto;padding:2rem;position:relative;z-index:1">
     <div style="display:grid;grid-template-columns: 300px 1fr;gap:1.5rem">
       <!-- Left: Schema -->
       <div>
-        <h3 style="margin-bottom:1rem;font-size:1rem">Tables</h3>
+        <h3 style="margin-bottom:1rem;font-size:1rem;color:var(--text)">📋 Tables</h3>
         <div id="schema-list"></div>
-        <button class="btn btn-secondary" onclick="loadSchema()" style="width:100%;margin-top:0.5rem">Rafraichir</button>
+        <button class="btn btn-secondary" onclick="loadSchema()" style="width:100%;margin-top:0.5rem">🔄 Rafraîchir</button>
       </div>
 
       <!-- Right: SQL + data -->
       <div>
         <div class="chart-container">
-          <h3>SQL Query</h3>
+          <h3>🔍 SQL Query</h3>
           <textarea class="sql-editor" id="sql-input" placeholder="SELECT * FROM temperature_humidite ORDER BY timestamp DESC LIMIT 50">SELECT * FROM temperature_humidite ORDER BY timestamp DESC</textarea>
-          <div style="display:flex;gap:0.5rem">
-            <button class="btn btn-primary" onclick="runQuery()">Executer</button>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="runQuery()">▶ Exécuter</button>
             <button class="btn btn-secondary" onclick="document.getElementById('sql-input').value='SHOW TABLES';runQuery()">SHOW TABLES</button>
-            <button class="btn btn-secondary" onclick="document.getElementById('sql-input').value='SELECT * FROM temperature_humidite ORDER BY timestamp DESC LIMIT 20';runQuery()">Temperatures</button>
-            <button class="btn btn-secondary" onclick="document.getElementById('sql-input').value='SELECT * FROM luminosite ORDER BY timestamp DESC LIMIT 20';runQuery()">Luminosite</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('sql-input').value='SELECT * FROM temperature_humidite ORDER BY timestamp DESC LIMIT 20';runQuery()">🌡️ Températures</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('sql-input').value='SELECT * FROM luminosite ORDER BY timestamp DESC LIMIT 20';runQuery()">💡 Luminosité</button>
           </div>
           <div id="sql-result" class="sql-result"></div>
           <div id="query-time" class="query-time"></div>
@@ -98,6 +83,9 @@
     </div>
   </div>
 
+  <div id="toast" class="toast"></div>
+
+  <script src="/ecole/js/auth.js"></script>
   <script src="/ecole/js/mysql-admin.js"></script>
 </body>
 </html>

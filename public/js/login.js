@@ -1,11 +1,4 @@
-// ─── Login ────────────────────────────────────────────────
-
-function showToast(msg, type) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg;
-  toast.className = `toast ${type} show`;
-  setTimeout(() => toast.classList.remove('show'), 3000);
-}
+/* ─── SmartVend — Login (JWT) ─────────────────────────────── */
 
 async function handleLogin(e) {
   e.preventDefault();
@@ -31,9 +24,10 @@ async function handleLogin(e) {
     const data = await res.json();
 
     if (res.ok && data.success) {
-      showToast('Connexion reussie', 'success');
-      localStorage.setItem('smartvend_user', data.username);
-      setTimeout(() => { window.location.href = '/ecole/admin'; }, 600);
+      // Store JWT + user info
+      setAuth(data.token, data.username, data.avatar);
+      showToast('Connexion réussie ✅', 'success');
+      setTimeout(() => { window.location.href = '/ecole/admin'; }, 500);
     } else {
       errorEl.textContent = data.error || 'Identifiants incorrects';
       btn.disabled = false;
