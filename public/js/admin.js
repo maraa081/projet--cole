@@ -36,9 +36,9 @@ async function loadStats() {
     const res = await apiFetch('/ecole/api/stats');
     const s = await res.json();
     document.getElementById('stats-grid').innerHTML = `
-      <div class="stat-card"><h4>📦 Produits</h4><div class="value accent">${s.totalProduits}</div></div>
-      <div class="stat-card"><h4>📊 Stock total</h4><div class="value success">${s.totalStock}</div></div>
-      <div class="stat-card"><h4>🛒 Commandes</h4><div class="value accent">${s.totalCommandes}</div></div>
+      <div class="stat-card"><h4>Produits</h4><div class="value accent">${s.totalProduits}</div></div>
+      <div class="stat-card"><h4>Stock total</h4><div class="value success">${s.totalStock}</div></div>
+      <div class="stat-card"><h4>Commandes</h4><div class="value accent">${s.totalCommandes}</div></div>
       <div class="stat-card"><h4>⚠️ Stock faible</h4><div class="value ${s.produitsFaibles > 0 ? 'danger' : 'success'}">${s.produitsFaibles}</div></div>
     `;
   } catch(e) {
@@ -59,9 +59,9 @@ async function loadProduits() {
 
     document.getElementById('produits-table').innerHTML = produits.map(p => {
       let statusClass = 'admin-status-ok';
-      let statusText = '✅ OK';
-      if (p.quantite === 0) { statusClass = 'admin-status-empty'; statusText = '🚫 Rupture'; }
-      else if (p.quantite < 5) { statusClass = 'admin-status-low'; statusText = '⚠️ Faible'; }
+      let statusText = 'OK';
+      if (p.quantite === 0) { statusClass = "admin-status-empty"; statusText = "Rupture"; }
+      else if (p.quantite < 5) { statusClass = "admin-status-low"; statusText = "Faible"; }
 
       return `<tr>
         <td><span class="admin-dot" style="background:${p.couleur || '#6c5ce7'}"></span></td>
@@ -71,8 +71,8 @@ async function loadProduits() {
         <td class="admin-stock">${p.quantite}</td>
         <td><span class="admin-status ${statusClass}">${statusText}</span></td>
         <td>
-          <button class="admin-action admin-action-edit" onclick="editProduit(${p.id})" title="Modifier">✏️</button>
-          <button class="admin-action admin-action-delete" onclick="deleteProduit(${p.id})" title="Supprimer">🗑️</button>
+          <button class="admin-action admin-action-edit" onclick="editProduit(${p.id})" title="Modifier">E</button>
+          <button class="admin-action admin-action-delete" onclick="deleteProduit(${p.id})" title="Supprimer">X</button>
         </td>
       </tr>`;
     }).join('');
@@ -170,7 +170,7 @@ async function deleteProduit(id) {
   if (!confirm('Supprimer ce produit ? Cette action est irréversible.')) return;
   try {
     await apiFetch(`/ecole/api/produits/${id}`, { method: 'DELETE' });
-    showToast('🗑️ Produit supprimé', 'success');
+    showToast(' Produit supprimé', 'success');
     loadStats(); loadProduits();
   } catch(e) {
     showToast('Erreur', 'error');

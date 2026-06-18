@@ -7,7 +7,7 @@ async function apiPost(url, body) {
 
   const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
   if (res.status === 401) {
-    showToast('🔒 Session expirée', 'error');
+    showToast('Session expirée', 'error');
     setTimeout(() => window.location.href = '/ecole/login', 800);
     throw new Error('Non autorisé');
   }
@@ -29,7 +29,7 @@ async function loadSchema() {
     for (const row of data.rows) {
       const tableName = Object.values(row)[0];
       html += `<details class="schema-table">
-        <summary>📁 ${tableName}</summary>
+        <summary>${tableName}</summary>
         <div id="cols-${tableName}">
           <div class="loading"><div class="spinner"></div>Colonnes...</div>
         </div>
@@ -52,7 +52,7 @@ async function loadColumns(table) {
       const vals = Object.values(r);
       const field = vals[0];
       const type = vals[1];
-      const key = r.Key === 'PRI' ? '🔑 PK' : r.Key === 'MUL' ? '🔗 FK' : '';
+      const key = r.Key === 'PRI' ? 'PK' : r.Key === 'MUL' ? 'FK' : '';
       return `<div class="col-info">
         <span>${escapeHtml(field)}</span>
         <span class="type">${escapeHtml(type)}</span>
@@ -61,7 +61,7 @@ async function loadColumns(table) {
     }).join('');
 
     cols.innerHTML += `<div style="padding:0.5rem 1rem">
-      <button class="btn btn-secondary" onclick="quickQuery('${table}')" style="font-size:0.8rem;padding:0.3rem 0.7rem">📊 Voir les données</button>
+      <button class="btn btn-secondary" onclick="quickQuery('${table}')" style="font-size:0.8rem;padding:0.3rem 0.7rem">Voir les données</button>
     </div>`;
   } catch(e) {}
 }

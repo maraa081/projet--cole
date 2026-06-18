@@ -53,28 +53,28 @@
 
   <div class="page-header">
     <h1>Base partagée MySQL</h1>
-    <p>🔐 Accès authentifié requis — mysql.mrlojnat.fr</p>
+    <p>mysql.mrlojnat.fr — Accès authentifié</p>
   </div>
 
   <div style="max-width:1200px;margin:0 auto;padding:2rem;position:relative;z-index:1">
     <div style="display:grid;grid-template-columns: 300px 1fr;gap:1.5rem">
       <!-- Left: Schema -->
       <div>
-        <h3 style="margin-bottom:1rem;font-size:1rem;color:var(--text)">📋 Tables</h3>
+        <h3 style="margin-bottom:1rem;font-size:1rem;color:var(--text)">Tables</h3>
         <div id="schema-list"></div>
-        <button class="btn btn-secondary" onclick="loadSchema()" style="width:100%;margin-top:0.5rem">🔄 Rafraîchir</button>
+        <button class="btn btn-secondary" onclick="loadSchema()" style="width:100%;margin-top:0.5rem">Rafraîchir</button>
       </div>
 
       <!-- Right: SQL + data -->
       <div>
         <div class="chart-container">
-          <h3>🔍 SQL Query</h3>
+          <h3>SQL Query</h3>
           <textarea class="sql-editor" id="sql-input" placeholder="SELECT * FROM temperature_humidite ORDER BY timestamp DESC LIMIT 50">SELECT * FROM temperature_humidite ORDER BY timestamp DESC</textarea>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
             <button class="btn btn-primary" onclick="runQuery()">▶ Exécuter</button>
             <button class="btn btn-secondary" onclick="document.getElementById('sql-input').value='SHOW TABLES';runQuery()">SHOW TABLES</button>
-            <button class="btn btn-secondary" onclick="document.getElementById('sql-input').value='SELECT * FROM temperature_humidite ORDER BY timestamp DESC LIMIT 20';runQuery()">🌡️ Températures</button>
-            <button class="btn btn-secondary" onclick="document.getElementById('sql-input').value='SELECT * FROM luminosite ORDER BY timestamp DESC LIMIT 20';runQuery()">💡 Luminosité</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('sql-input').value='SELECT * FROM temperature_humidite ORDER BY timestamp DESC LIMIT 20';runQuery()">Températures</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('sql-input').value='SELECT * FROM luminosite ORDER BY timestamp DESC LIMIT 20';runQuery()">Luminosité</button>
           </div>
           <div id="sql-result" class="sql-result"></div>
           <div id="query-time" class="query-time"></div>

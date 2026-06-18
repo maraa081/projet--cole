@@ -1,7 +1,7 @@
 {
   "name": "smartvend",
   "version": "2.0.0",
-  "description": "Distributeur automatique connecté — Projet IoT/Dev (version renforcée + futuriste)",
+  "description": "Distributeur automatique connecté — Projet IoT/Dev",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

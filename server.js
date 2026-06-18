@@ -403,8 +403,8 @@ initMySQL().then(() => {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`\n╔══════════════════════════════════════════╗`);
     console.log(`║  SmartVend API — Port ${PORT}              ║`);
-    console.log(`║  Auth: JWT (${JWT_EXPIRY}) + middleware     ║`);
-    console.log(`║  Design: Futuriste / Cyberpunk             ║`);
+    console.log(`║  Auth: JWT                           ║`);
+    console.log(`║  App: SmartVend                      ║`);
     console.log(`╚══════════════════════════════════════════╝\n`);
     console.log(`→ /api/produits     Produits`);
     console.log(`→ /api/capteurs     Capteurs`);

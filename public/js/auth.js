@@ -83,10 +83,10 @@ function renderAvatar() {
       </div>
       <div class="avatar-dropdown" id="avatar-dropdown">
         <div class="avatar-dropdown-item" onclick="navigateProfile()">
-          👤 Mon profil
+          Mon profil
         </div>
         <div class="avatar-dropdown-item logout" onclick="handleLogout()">
-          🚪 Déconnexion
+          Deconnexion
         </div>
       </div>
     </div>
